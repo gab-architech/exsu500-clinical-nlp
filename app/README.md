@@ -33,8 +33,48 @@ the words that pushed the prediction, and the other likely specialties.
 
 ## Run locally
 
-(to fill)
+The app uses our trained TF-IDF + logistic regression model to classify clinical transcriptions into 11 medical specialties. The trained model is included in models/tfidf_lr_42.joblib.
+
+To run the app locally:
+
+1. Clone the repository and navigate to the app/ directory.
+2. Install the required Python dependencies:
+
+pip install -r requirements.txt
+
+3. Start the application:
+
+python app.py
+
+4. Open http://localhost:7860 in your browser.
+
+The app loads the trained model from models/tfidf_lr_42.joblib. It displays the predicted specialty, confidence scores, the top three predictions, and the terms influencing the classification.
+
+No API keys or external services are required for local predictions.
 
 ## Deploy
 
-(to fill)
+The interface is publicly hosted on Render using Docker.
+
+Live demo: https://specialty-router-demo.onrender.com
+
+Deployment repository: https://github.com/karman27/specialty-router-demo
+
+Deployment configuration:
+
+- Hosting platform: Render (free tier)
+- Service type: Web Service
+- Runtime: Docker
+- Dockerfile: Dockerfile in the deployment repository
+- Build command: Handled automatically by Docker using the Dockerfile
+- Start command: Defined in the Dockerfile
+- Application port: 7860
+- Python version: Defined by the Dockerfile's base image
+
+The deployed application uses the same TF-IDF + logistic regression model included in this directory. The model is loaded locally, so no external model API is required.
+
+Render's free tier automatically suspends services after periods of inactivity. The first visit may therefore take longer while the application restarts. Once running, the interface is accessible without an account or login.
+
+The live demo is intended to remain publicly accessible until at least May 1, 2027.
+
+Disclaimer: Course prototype for research/educational purposes. Not a medical device. Not for clinical use.
