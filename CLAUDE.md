@@ -146,7 +146,23 @@ Rubric: problem & significance 25%, literature review 35%, data & feasibility 25
 - [ ] Work plan with roles and identified risks
 - [ ] CRediT + Use of GenAI statements (outside page limit)
 
+## Final deliverables (Fri Dec 11, 45%; spec section 7)
+
+Four items submitted together on myCourses: (1) manuscript PDF **and** its editable source (Word or LaTeX); (2) recorded presentation, max 7 min; (3) repository URL; (4) individual peer evaluation form, submitted separately by each student.
+
+Rubric (team mark; each student's mark then adjusted by up to +/-5 points from peer evaluation, read alongside the CRediT statement and the commit history):
+
+| Criterion | What is assessed | Weight |
+|---|---|---|
+| Manuscript | Clear question, honest results, limitations acknowledged, conclusions supported by the evidence | 30% |
+| Modelling rigour | Correct and declared splits, appropriate metrics, meaningful comparison across models, evidence of no test-set leakage | 35% |
+| Recorded presentation | Clear scientific narrative within 7 min, results and limitations covered, all members introduced | 15% |
+| Repository and reproducibility | A competent reader can rerun the work: documented, licensed, environment specified, no data or large weights committed | 15% |
+| Contribution and disclosure | CRediT and Use of GenAI statements present, complete, consistent with the commit history | 5% |
+
 ## Final manuscript checklist (Dec 11, 6 to 8 pages)
+
+Length: **6 to 8 pages, IEEE conference two-column, references included**. Shorter than 6 or longer than 8 is penalised. Self-overlap with the midterm is permitted.
 
 Structure: title/authors, abstract (<=250 words), introduction & clinical motivation, related work, data, methods, results, discussion incl. limitations, conclusion, CRediT, Use of GenAI, references.
 - [ ] Model comparison table WITH uncertainty
@@ -156,6 +172,6 @@ Structure: title/authors, abstract (<=250 words), introduction & clinical motiva
 - [ ] Contribution statement consistent with commit history
 - [ ] Word file properties set (File > Properties): title = paper title, author = the four authors, not the template's "Paper Title" / "IEEE"
 
-## Video (Dec 11, max 7:00, content after 7:00 is not marked)
+## Video (Dec 11, max 7:00, 15% of the final; content after 7:00 is not watched or marked)
 
-All members on camera and introduce themselves. Cover problem, data, models, results + limitations, conclusion. Demo the interface if built, otherwise walk through results and key code.
+All members on camera and introduce themselves by name; the scientific content can be delivered by one member or shared. Structured as a scientific presentation: problem and why it matters, data, models compared, results with their limitations, conclusion. Demo the interface on screen if built, otherwise walk through results and key code.

@@ -1,6 +1,6 @@
 # Final manuscript (due Fri Dec 11; full draft Tue Dec 8)
 
-IEEE two-column, **6 to 8 pages**. Check on myCourses whether references count toward the limit (they did for the midterm). CRediT and GenAI statements are outside the count. One file per section, each with a named owner. Assembled in the IEEE Word template at the end (like `docs/midterm/`).
+IEEE conference two-column, **6 to 8 pages, references included** (spec section 7.1); shorter than 6 or longer than 8 is penalised. Submit the PDF **and** the editable source. One file per section, each with a named owner. Assembled in the IEEE Word template at the end (like `docs/midterm/`).
 
 ## Sections
 
@@ -15,7 +15,7 @@ IEEE two-column, **6 to 8 pages**. Check on myCourses whether references count t
 | `06_results.md` | V. Results | 1.5 p | TBD | skeleton |
 | `07_discussion_limitations.md` | VI. Discussion and limitations | 1 p | TBD | skeleton |
 | `08_conclusion.md` | VII. Conclusion | 0.25 p | TBD | skeleton |
-| `09_credit_genai.md` | CRediT and Use of GenAI | outside | TBD | skeleton |
+| `09_credit_genai.md` | CRediT and Use of GenAI | 0.25 p (assume it counts) | TBD | skeleton |
 | `10_references.md` | References | 1 p | TBD | skeleton |
 
 ## Figures and tables
@@ -29,6 +29,12 @@ IEEE two-column, **6 to 8 pages**. Check on myCourses whether references count t
 | Table 1 | Cleaning steps | `docs/midterm_numbers.md` | ready |
 | Table 2 | Model comparison with CIs | `scripts/make_results_tables.py` | val ready; test Dec 5 |
 | Table 3 | Leakage experiment | `results/table_masking_val.md` | ready |
+
+## What the spec requires (section 7.1)
+
+- **Results** must include: the model comparison table with uncertainty (Table 2), the interpretability or calibration artifact (Fig 4 confusion matrix with error analysis, and/or a reliability curve), and at least one figure that is our own work (Figs 1 to 3 qualify).
+- **Discussion** must state honestly what the model cannot do and what would be required before anything like it could be used clinically.
+- Rubric weights: manuscript 30%, modelling rigour 35% (declared splits, metrics, comparison, **evidence of no test-set leakage**: cite `results/test_runs.log` and the near-duplicate check), presentation 15%, repository 15%, CRediT/GenAI consistent with commits 5%.
 
 ## Rules
 
