@@ -17,6 +17,7 @@ EXSU 500 Fundamentals of AI in Medicine, McGill University, Fall 2026
 | **Licence** | CC0: Public Domain (as listed on Kaggle) |
 | **Access** | Public download with a free Kaggle account, no credentialing or data use agreement |
 | **Privacy** | Sample transcriptions, not real patient records, no PHI |
+| **Live demo** | [specialty-router-demo.onrender.com](https://specialty-router-demo.onrender.com) (TF-IDF + logistic regression; built by Karman Kang and Yuhan Zhang). Course prototype, not for clinical use. The free host sleeps when idle, so the first load can take a minute |
 
 ## Problem
 
