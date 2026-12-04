@@ -30,7 +30,7 @@ Guiding principle from the spec: novelty is NOT required. Competence, honesty an
 - Task type: single-label, multi-class text classification (11 classes; final list confirmed by manual validation)
 - Dataset: MTSamples, Kaggle tboyle10/medicaltranscriptions (`mtsamples.csv`), CC0 as listed on Kaggle. Known issues (document-type labels, Surgery overlap, duplicates, label leakage in keywords/description/note text, rare classes) are listed in README.md
 - Splits and metrics: split frozen Nov 3 (`splits/split_seed42.csv`: 70/15/15, stratified, seed 42, duplicates kept within one split); macro-F1 primary; training scope: Standard (#26)
-- Midterm submitted (Group 5). Next deliverable: final, team target Fri Dec 4 (course deadline Dec 11). Timeline in README: validation runs done Nov 22, model lock and single `--final` test run Nov 25, manuscript draft Dec 1, video Dec 3.
+- Midterm submitted (Group 5). Validation runs done Nov 20; ClinicalBERT recipe frozen. Schedule revised Dec 4 (README): single `--final` test run Dec 5, manuscript draft Dec 8, video Dec 9, read-through Dec 10, submission Fri Dec 11 (course deadline). Repo public since Nov 21.
 - Branch/PR workflow: proposed, confirm with team (docs-only changes currently go straight to main)
 
 ## Deadlines (all 23:59 Eastern, submitted on myCourses)

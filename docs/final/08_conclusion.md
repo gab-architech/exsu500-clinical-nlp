@@ -1,4 +1,4 @@
-> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 0.25 page. Draft due Tue Dec 1.
+> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 0.25 page. Draft due Tue Dec 8.
 > Sources: results and discussion
 
 # VII. Conclusion

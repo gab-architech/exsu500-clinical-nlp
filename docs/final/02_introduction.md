@@ -1,4 +1,4 @@
-> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 0.75 page. Draft due Tue Dec 1.
+> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 0.75 page. Draft due Tue Dec 8.
 > Sources: `docs/midterm/01_introduction.md`, `docs/literature_notes/`
 
 # I. Introduction

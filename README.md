@@ -128,20 +128,21 @@ All members contribute code and writing and commit under their own accounts.
 
 ## Timeline to the final submission
 
-Team-agreed dates (course deadline: Fri Dec 11).
+Team-agreed dates, revised Dec 4 (course deadline: Fri Dec 11).
 
 | Date | Milestone |
 |---|---|
-| Sun Nov 22 | Validation runs done for every model (validation split only) |
-| Wed Nov 25 | Model lock, then the single `--final` test-set run |
-| Tue Dec 1 | Full manuscript draft |
-| Thu Dec 3 | Video recorded |
-| Fri Dec 4 | Team submission |
+| Fri Nov 20 | Validation runs done for every model (validation split only) ✅ |
+| Sat Dec 5 | Single `--final` test-set run; manuscript section owners named |
+| Tue Dec 8 | Full manuscript draft |
+| Wed Dec 9 | Video recorded |
+| Thu Dec 10 | Final read-through |
+| Fri Dec 11 | Submission (course deadline) |
 
 ## Use of Generative AI statement
 
 | Tool + version | Date | Used for | How output was verified |
 |---|---|---|---|
 | Claude Code, Claude Opus 5.5 | Sep 27 to Oct 9 | repo setup, README, data README, CLAUDE.md conventions, 01_data_check configuration | verified by review and a Colab run |
-| Claude (Anthropic, Claude Opus 5.5), via the Claude desktop app and Claude Code | Sep 27 to Nov 20 (whole project, ongoing) | initial literature search and draft summaries of candidate papers; reference first drafts of report sections; code for the blind-review statistics, data split, near-duplicate check, evaluation harness and figures; numbers sheet; document assembly in the IEEE template; repository administration and issue tracking | every cited paper read in full by a named team member, who verified or rewrote its note; sections reviewed and rewritten by their owners; scripts tested on dummy predictions and cross-checked against scikit-learn; numbers checked against `docs/midterm_numbers.md` |
+| Claude (Anthropic, Claude Opus 5.5), via the Claude desktop app and Claude Code | Sep 27 to Dec 4 (whole project, ongoing) | initial literature search and draft summaries of candidate papers; reference first drafts of report sections; code for the blind-review statistics, data split, near-duplicate check, evaluation harness and figures; numbers sheet; document assembly in the IEEE template; the masked-run notebook, the final manuscript skeleton and Figure 3; repository administration and issue tracking | every cited paper read in full by a named team member, who verified or rewrote its note; sections reviewed and rewritten by their owners; scripts tested on dummy predictions and cross-checked against scikit-learn; numbers checked against `docs/midterm_numbers.md` |
 | Claude Code (Anthropic CLI; model backend selected per session: claude-sonnet-5.5 and kimi-k3) | Oct 15 to Nov 5 | EDA and the data cleaning pipeline, the review tools, drafts of literature notes and the model proposal (each then reviewed and finalized by the modelling lead), and a targeted audit of the first-pass labels (3 suspicious labels flagged, each correction confirmed by the modelling lead). No AI assigned a final label. | pipeline re-run top to bottom (2,230 notes, 11 classes); session logs available to the instructors on request |

@@ -1,4 +1,4 @@
-> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: title block. Draft due Tue Dec 1.
+> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: title block. Draft due Tue Dec 8.
 > Sources: `docs/midterm/00_title_authors.md` (confirm the title still fits the results)
 
 # Title (to confirm)

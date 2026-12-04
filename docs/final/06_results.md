@@ -1,5 +1,5 @@
-> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 1.5 pages. Draft due Tue Dec 1.
-> Sources: `results/summary_test.md` (after Nov 25), `results/table_*.md`, `docs/results_validation.md`, Fig 3, confusion matrix and reliability figures
+> Skeleton (Claude Code, Nov 21). Owner: TBD. Page budget: about 1.5 pages. Draft due Tue Dec 8.
+> Sources: `results/summary_test.md` (after the Dec 5 test run), `results/table_*.md`, `docs/results_validation.md`, Fig 3, confusion matrix and reliability figures
 
 # V. Results
 
