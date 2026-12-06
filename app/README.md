@@ -44,9 +44,9 @@ pip install -r requirements.txt
 
 3. Start the application:
 
-python app.py
+python app.py --port 7860
 
-4. Open http://localhost:7860 in your browser.
+4. Open http://localhost:7860 in your browser. (Without `--port`, the app uses port 8000, or the `PORT` environment variable if set.)
 
 The app loads the trained model from models/tfidf_lr_42.joblib. It displays the predicted specialty, confidence scores, the top three predictions, and the terms influencing the classification.
 
