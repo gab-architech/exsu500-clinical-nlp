@@ -89,8 +89,8 @@ split before the test run, on calibration and interpretability, and is not revis
 seeing test numbers. Both models are reported. Full test results: `docs/results_test.md`.
 
 The linear SVM (`results/metrics/tfidf_svm_42_val.json`) scores 0.875 macro-F1 with ECE 0.102
-on the same split; the comparison is in `results/table_manuscript_val.md`. Test-set numbers are
-added to this card after the single test run.
+on the same split; the comparison is in `results/table_manuscript_val.md`. Its test numbers are
+in the second evaluation table above.
 
 ## Other models in the comparison (validation split, 335 notes)
 
@@ -99,7 +99,7 @@ public release (`v1.0`) bundles five trained artifacts: the two linear models de
 and in the comparison below, and the three ClinicalBERT seeds. Anyone downloading that release
 should read the comparison table before choosing one; the deployed interface, the manuscript
 results table and this card all name logistic regression. The full study compares five models;
-these are the validation numbers, with the test numbers to follow after the single test run.
+the table gives validation and test numbers for each.
 
 | Model | Validation macro-F1 (95% CI) | Test macro-F1 (95% CI) | ECE (val / test) | Role |
 |---|---|---|---|---|

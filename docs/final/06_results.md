@@ -43,8 +43,8 @@ Validation numbers are in `docs/results_validation.md`; the two are compared in 
 - [ ] **Fig 4 and error analysis: the deployed model on test.**
       `figures/tfidf_lr_42_test_confusion.png`. General Medicine is the weakest class, and the
       two families fail it in opposite directions: the linear models over-predict it (LR
-      precision 0.585, recall 0.884, 65 notes predicted as General Medicine, 22 of the errors
-      pulled in from other classes), while ClinicalBERT misses 29 of 43 of its notes (recall
+      precision 0.585, recall 0.884, 65 notes predicted as General Medicine, 27 of them from
+      other classes), while ClinicalBERT misses 29 of 43 of its notes (recall
       0.326). Three to four sentences is enough.
 
 - [ ] **Calibration.** Reliability curves are in `figures/*_test_reliability.png`; the three

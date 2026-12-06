@@ -7,31 +7,42 @@ commit `f267dc7`).
 
 ## 1. Protocol
 
-The test split was read exactly twice by design: once to write predictions
-(`src/predict_test.py --final`), once to score them (`src/evaluate.py --split test --final`).
-Both runs are logged in `results/test_runs.log`, two lines, both at commit `5894cbb`:
+The test note text is read exactly once, by `src/predict_test.py --final`. The evaluator never
+reads note text: `src/evaluate.py --split test --final` reads the saved prediction files plus the
+frozen labels and split, and scores them. Both invocations are recorded in
+`results/test_runs.log`, two lines, both at commit `5894cbb` (the second line lists the seven
+files it scored; abbreviated here):
 
 ```
 2026-12-06T03:54:43+00:00  commit=5894cbb  majority,keyword_rule,tfidf_lr,tfidf_svm,clinicalbert
-2026-12-06T03:56:00+00:00  commit=5894cbb  7 prediction files
+2026-12-06T03:56:00+00:00  commit=5894cbb  preds_clinicalbert_42_test.csv,...,preds_tfidf_svm_42_test.csv (7 files)
 ```
 
-Order of operations inside `--final` (the same as review issue #29 asked for): load every
-model, re-predict the validation split and compare against the committed validation
-predictions, append to the log, and only then read test. All five models reproduced their
-validation macro-F1 exactly on the run machine (0.8623, 0.8750, 0.7892, 0.8098, 0.8155) before
-the test split was opened.
+Order of operations inside `--final`: load every frozen model, re-predict the validation split
+and compare the labels against the committed validation predictions, append to the log, and only
+then read the test split. The five artifacts that carry learned weights (TF-IDF logistic
+regression, TF-IDF linear SVM, and the three ClinicalBERT seeds) each reproduced their committed
+validation macro-F1 exactly before the test split was opened: 0.8623, 0.8750, 0.7892, 0.8098,
+0.8155. The majority-class and keyword-rule baselines hold no fitted parameters, are rebuilt from
+the training split at run time, and are not part of that reproduction check.
+
+One caveat on the word "once": the only evidence in the repository is the log, which both scripts
+write themselves. The defensible claim is that the run is **recorded** once, not that it is
+provably read once.
 
 Environment: Google Colab, one Tesla T4 (15 GB), `torch 2.14.1+cu130`, `transformers 5.22.1`,
-`scikit-learn 1.6.1`, `numpy 2.4.6`, `pandas 2.2.3`, Python 3.13.18 from the pinned
-`requirements.txt`. Models: the two TF-IDF `.joblib` pipelines and the three ClinicalBERT
+`scikit-learn 1.6.1`, `numpy 2.4.6`, `pandas 2.2.3`, all installed from the pinned
+`requirements.txt` (which fixes the packages, not the Python interpreter; the runtime supplied
+Python 3.13.18). Models: the two TF-IDF `.joblib` pipelines and the three ClinicalBERT
 checkpoints, fetched from the public release `v1.0` and verified against the committed
 validation predictions.
 
-`evaluate.py` prints `WARNING: the test set has already been evaluated 1 time(s)` on this run.
-That is expected and not a second read: the log's first line was written by `predict_test.py`,
-and the check counts every line in the file rather than only its own. The log has exactly two
-lines, one per script.
+At the time of the run, `evaluate.py` printed `WARNING: the test set has already been evaluated 1
+time(s)` (commit `5894cbb`). That was not a second read: the log's first line had been written by
+`predict_test.py`, and the check counted every line in the file rather than only its own. The
+message has since been reworded (commit `657d285` onwards): a first evaluation now prints a
+`NOTE` explaining the shared log, and the `WARNING` is reserved for a genuine second evaluation.
+The log from the run has exactly two lines, one per script.
 
 ## 2. Results (test, 335 notes)
 
@@ -43,7 +54,9 @@ lines, one per script.
 | TF-IDF + linear SVM | 0.876 (0.825 to 0.914) | 0.875 (0.839 to 0.913) | 0.987 | 0.931 | 0.092 |
 | Bio_ClinicalBERT (3 seeds) | 0.795 (0.742 to 0.833) | 0.805 (0.763 to 0.842) | 0.978 | 0.887 | 0.198 |
 
-ClinicalBERT per seed: 0.781, 0.819, 0.787; standard deviation across seeds 0.021.
+ClinicalBERT per seed: 0.781, 0.819, 0.787 (mean 0.795 and standard deviation 0.021 come from
+the unrounded values, 0.780615, 0.819158, 0.786580, so the rounded seeds do not reproduce them
+exactly).
 
 Sensitivity and specificity at the 0.5 threshold, macro over 11 classes:
 `table_threshold_metrics_test.md` (LR 0.795 / 0.992; SVM 0.831 / 0.993; ClinicalBERT
@@ -54,15 +67,15 @@ Sensitivity and specificity at the 0.5 threshold, macro over 11 classes:
 | Model | Validation macro-F1 | Test macro-F1 | Change |
 |---|---:|---:|---:|
 | Majority class | 0.025 | 0.025 | 0.000 |
-| Keyword rule | 0.157 | 0.171 | +0.014 |
+| Keyword rule | 0.157 | 0.171 | +0.015 |
 | TF-IDF + logistic regression | 0.862 | 0.843 | -0.019 |
 | TF-IDF + linear SVM | 0.875 | 0.876 | +0.001 |
-| Bio_ClinicalBERT (3 seeds) | 0.805 | 0.795 | -0.010 |
+| Bio_ClinicalBERT (3 seeds) | 0.805 | 0.795 | -0.009 |
 
 Nothing moved far. A large jump on test would have suggested leakage; a large drop would have
-suggested the validation split was unrepresentative. Neither happened. The one visible change
-is that the gap between the two linear models reversed sign: on validation the SVM led by
-0.013 with an interval including zero, on test it leads by 0.032 with an interval excluding
+suggested the validation split was unrepresentative. Neither happened. The one visible change is
+in the verdict, not the direction: the SVM was ahead on both splits (by 0.013 on validation, by
+0.032 on test), but on validation the paired interval included zero and on test it excludes
 zero. That is a fact about this test set at this size, not a reason to revisit the choice.
 
 ## 4. Paired comparisons on test
@@ -94,8 +107,8 @@ models, so the ranking is not an artefact of near-duplicates; the numbers are in
 
 ## 6. Error analysis
 
-The weakest class for every model is General Medicine, and the two model families fail it in
-opposite directions:
+The weakest class for the three trained models is General Medicine, and the two model families
+fail it in opposite directions:
 
 | Model | General Medicine precision | recall | F1 | notes predicted as General Medicine |
 |---|---:|---:|---:|---:|
@@ -103,16 +116,18 @@ opposite directions:
 | TF-IDF + linear SVM | 0.691 | 0.884 | 0.776 | 55 |
 | ClinicalBERT seed 42 | 0.667 | 0.326 | 0.438 | 21 |
 
-The linear models over-predict General Medicine: 22 of their errors are notes from another
-class pulled into it (Obstetrics/Pediatrics 6, Cardiovascular/Pulmonary 6,
-Urology/Nephrology 4, Gastroenterology 4, Psychiatry 2). ClinicalBERT makes the opposite
-error and misses 29 of the 43 true General Medicine notes. On validation ClinicalBERT's misses
-went mostly to Orthopedic (10 of 43); on test they spread more evenly.
+Logistic regression sends 65 notes to General Medicine, 27 of them from another class
+(Obstetrics/Pediatrics 6, Cardiovascular/Pulmonary 6, Urology/Nephrology 4,
+Gastroenterology 4, Psychiatry 2, ENT/Ophthalmology 2, Hematology-Oncology 1, Neurology 1,
+Orthopedic 1); the SVM sends 55. ClinicalBERT makes the opposite error and misses 29 of the 43
+true General Medicine notes. On validation ClinicalBERT's misses went mostly to Orthopedic
+(10 of 43); on test they spread more evenly.
 
-ClinicalBERT's remaining confusions are small: Orthopedic to Radiology 2, Orthopedic to
-ENT/Ophthalmology 2, General Medicine to Gastroenterology 2. The confusion matrix for the
-deployed model is `figures/tfidf_lr_42_test_confusion.png`; the ClinicalBERT matrices are the
-three `figures/clinicalbert_{42,43,44}_test_confusion.png`.
+ClinicalBERT seed 42's remaining confusions are small and differ from the deployed model's:
+Orthopedic to Radiology 3, General Medicine to Gastroenterology 7, Orthopedic to
+ENT/Ophthalmology 1. The confusion matrix for the deployed model is
+`figures/tfidf_lr_42_test_confusion.png`; the ClinicalBERT matrices are the three
+`figures/clinicalbert_{42,43,44}_test_confusion.png`.
 
 ## 7. What these numbers do not show
 

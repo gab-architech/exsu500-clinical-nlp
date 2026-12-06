@@ -17,6 +17,7 @@ after the Nov 25 model lock.
 | 08 | `python scripts/make_figure1.py` and `make_figure2_cleaning_flow.py` | local | `figures/fig1_*`, `fig2_*` |
 | 09 | `python scripts/blind_review_stats.py --blind <file> --key <file>` | local | blind-review agreement stats |
 | 10 | `python src/predict_test.py --verify`, then `python src/predict_test.py --final`, then `python src/evaluate.py --split test --final` | Colab (pinned env) | test predictions, test metrics and summary (single run) |
+| 11 | `python scripts/make_results_tables.py --split test` and `python scripts/class_threshold_metrics.py --split test` | local | `table_manuscript_test.md`, `table_threshold_metrics_test.md` |
 
 Steps 01 and 02 read all 2,230 notes for data checks; step 10 is the only step that reads
 the test split for a modelling output. `src/data.py` refuses the test split unless
