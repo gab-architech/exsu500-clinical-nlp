@@ -43,14 +43,16 @@ def predict(text):
     vocabulary = vectorizer.get_feature_names_out()
     contributors = sorted(((float(row.data[i] * coef[row.col[i]]), int(row.col[i]))
                            for i in range(len(row.data))), reverse=True)
-    words = [{"term": str(vocabulary[i]), "note": None}
+    # Keep only the terms that pushed toward the predicted class, with their signed strength
+    # (TF-IDF weight times the model coefficient), so the page can show how much each counted.
+    words = [{"term": str(vocabulary[i]), "weight": round(value, 6), "note": None}
              for value, i in contributors if value > 0][:8]
     return {
         "specialty": CLASSES[best],
         "confidence": float(probabilities[best]),
         "probs": [{"class": CLASSES[i], "prob": float(probabilities[i])} for i in top],
         "why": words,
-        "note": "Model-estimated probabilities; not clinical certainty. Positive word contributions shown."
+        "note": "Model-estimated probabilities; not clinical certainty. Bars show how strongly each term pushed toward the predicted class."
     }
 
 

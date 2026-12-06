@@ -205,7 +205,20 @@
     background: var(--card-2); border: 1px solid var(--hairline);
     border-radius: 10px; padding: 8px 14px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    display: inline-flex; align-items: center; gap: 8px;
   }
+  .chip .wbar {
+    display: inline-block; width: 44px; height: 5px; border-radius: 999px;
+    background: var(--seg); overflow: hidden;
+  }
+  .chip .wbar > span {
+    display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--blue), var(--purple)); opacity: .75;
+  }
+  .why-note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .pkg-link { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .pkg-link a { color: var(--accent); text-decoration: none; }
+  .pkg-link a:hover { text-decoration: underline; }
   .chip b {
     font-weight: 700;
     background: linear-gradient(120deg, #a5b8ff, #c4b5fd);
@@ -283,6 +296,7 @@
       <div class="section" id="whySection">
         <h2>Why this specialty</h2>
         <div class="chips" id="chips"></div>
+        <p class="why-note" id="whyNote"></p>
       </div>
 
       <div class="section" id="altsSection">
@@ -301,6 +315,13 @@
       Submitted text is sent to that server to generate predictions. Do not submit real clinical records,
       personal health information, or confidential material. Predictions can be wrong and must not be used
       for clinical decisions.
+    </p>
+    <p class="pkg-link">
+      Full model package, all five trained models (1.3 GB):
+      <a href="https://github.com/gab-architech/exsu500-clinical-nlp/releases/download/v1.0/specialty_router_package.zip"
+         target="_blank" rel="noopener">download from GitHub Releases</a>.
+      The source code and the full evaluation are in the
+      <a href="https://github.com/gab-architech/exsu500-clinical-nlp" target="_blank" rel="noopener">repository</a>.
     </p>
   </footer>
 </div>
@@ -347,16 +368,26 @@
       document.getElementById("whySection").style.display = "";
       const chips = document.getElementById("chips");
       chips.replaceChildren();
+      const maxW = Math.max.apply(null, d.why.map((t) => (t.weight != null ? t.weight : 0)));
       for (const t of d.why) {
         const chip = document.createElement("span"); chip.className = "chip";
         const bold = document.createElement("b"); bold.textContent = t.term;
         chip.appendChild(bold);
+        if (t.weight != null && maxW > 0) {
+          const bar = document.createElement("span"); bar.className = "wbar";
+          const fill = document.createElement("span");
+          fill.style.width = Math.max(6, Math.round((t.weight / maxW) * 100)) + "%";
+          bar.appendChild(fill); chip.appendChild(bar);
+        }
         if (t.note) {
           const tag = document.createElement("span"); tag.className = "tag";
           tag.textContent = t.note; chip.appendChild(tag);
         }
         chips.appendChild(chip);
       }
+      document.getElementById("whyNote").textContent = maxW > 0
+        ? "Bars show how strongly each term pushed toward the predicted specialty (TF-IDF weight times the model coefficient)."
+        : "";
     } else {
       document.getElementById("whySection").style.display = "none";
     }
