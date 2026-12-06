@@ -118,6 +118,8 @@ def load_clinicalbert(path, classes):
     tokenizer = AutoTokenizer.from_pretrained(str(ckpt))
     model = AutoModelForSequenceClassification.from_pretrained(str(ckpt), num_labels=len(classes))
     model.eval()
+    if torch.cuda.is_available():
+        model.to("cuda")  # the validation predictions were produced on a GPU; keep the device the same
     return tokenizer, model
 
 
@@ -134,13 +136,14 @@ def predict_clinicalbert(loaded, df, key):
     from train_clinicalbert import softmax, tokenize_head_tail
 
     tokenizer, model = loaded[key]
+    device = next(model.parameters()).device
     input_ids, attention_mask = tokenize_head_tail(df["text"], tokenizer)
     with torch.no_grad():
         logits = model(
-            input_ids=torch.tensor(input_ids),
-            attention_mask=torch.tensor(attention_mask),
+            input_ids=torch.tensor(input_ids, device=device),
+            attention_mask=torch.tensor(attention_mask, device=device),
         ).logits
-    probs = softmax(logits.numpy())
+    probs = softmax(logits.float().cpu().numpy())
     return probs.argmax(axis=1), probs
 
 
