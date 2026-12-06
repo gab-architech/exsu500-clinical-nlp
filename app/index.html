@@ -329,7 +329,7 @@
     errEl.style.display = "none";
     resultEl.classList.add("visible");
 
-    document.getElementById("specialty").textContent = d.specialty || "—";
+    document.getElementById("specialty").textContent = d.specialty || "n/a";
 
     if (d.confidence != null) {
       document.getElementById("confNum").textContent = (d.confidence * 100).toFixed(1) + "%";
@@ -337,7 +337,7 @@
       document.getElementById("confCaption").textContent = "confidence";
       document.getElementById("confLabel").textContent = d.note;
     } else {
-      document.getElementById("confNum").textContent = "—";
+      document.getElementById("confNum").textContent = "n/a";
       document.getElementById("confBar").style.width = "0%";
       document.getElementById("confCaption").textContent = "rule-based";
       document.getElementById("confLabel").textContent = d.note;

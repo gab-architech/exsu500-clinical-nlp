@@ -46,7 +46,7 @@ The class mapping, deduplication, Surgery handling and leakage control were deci
 
 | Step | Action | Tool / rule | Remaining | Change |
 |---|---|---|---|---|
-| 0 | Raw dataset | — | 4,999 rows | |
+| 0 | Raw dataset | none | 4,999 rows | |
 | 1 | Strip leading spaces in labels | `str.strip()` | 4,999 rows | 0 |
 | 2 | Drop rows with no transcription | `.notna()` filter | 4,966 rows | -33 |
 | 3 | Drop document-type labels (6 labels) | label blacklist | 4,028 rows | -938 |
