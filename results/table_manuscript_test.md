@@ -3,7 +3,7 @@
 | Model | Macro-F1 (95% CI) | Accuracy (95% CI) | AUROC | AUPRC | ECE |
 |---|---|---|---:|---:|---:|
 | Majority class | 0.025 (0.020-0.031) | 0.161 (0.122-0.203) | degenerate | degenerate | degenerate |
-| Keyword rule (MI, 2 per class) | 0.172 (0.105-0.220) | 0.179 (0.140-0.224) | degenerate | degenerate | degenerate |
+| Keyword rule (MI, 2 per class) | 0.171 (0.105-0.220) | 0.179 (0.140-0.224) | degenerate | degenerate | degenerate |
 | TF-IDF + logistic regression | 0.843 (0.788-0.883) | 0.845 (0.806-0.884) | 0.988 | 0.931 | 0.055 |
 | TF-IDF + linear SVM (Platt) | 0.876 (0.825-0.914) | 0.875 (0.839-0.913) | 0.987 | 0.931 | 0.092 |
 | Bio_ClinicalBERT (3 seeds) | 0.795 (0.742-0.833) | 0.805 (0.763-0.842) | 0.978 | 0.887 | 0.198 |

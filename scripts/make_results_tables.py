@@ -44,6 +44,25 @@ def ci(low, high, point):
     return "n/a" if pd.isna(point) else f"{point:.3f} ({low:.3f}-{high:.3f})"
 
 
+def exact_values(split):
+    """Full-precision point estimates from the metrics JSONs, keyed by (model, subset).
+
+    results/summary_{split}.csv is written with 4 decimals, and rounding a rounded value a
+    second time can move the third decimal (0.171481 -> 0.1715 -> "0.172"). The JSONs keep the
+    unrounded numbers, so the tables are built from those; the confidence intervals still come
+    from the summary, where 4 decimals cannot change a value quoted to 3.
+    """
+    import json
+    out = {}
+    for f in (RESULTS / "metrics").glob(f"*_{split}.json"):
+        d = json.loads(f.read_text())
+        for subset, m in d["subsets"].items():
+            out.setdefault((d["model"], subset), []).append(m)
+    keys = ("macro_f1", "accuracy", "auroc_macro_ovr", "auprc_macro_ovr", "ece")
+    return {(model, subset): {k: float(np.mean([m[k] for m in ms])) for k in keys}
+            for (model, subset), ms in out.items()}
+
+
 def leaky_notes(split):
     """Notes of this split that have a near-duplicate in the TRAINING split."""
     path = RESULTS / "near_duplicate_pairs.csv"
@@ -165,6 +184,7 @@ def main():
     split = args.split
     label = "validation" if split == "val" else split
     summary = pd.read_csv(RESULTS / f"summary_{split}.csv")
+    exact = exact_values(split)
 
     def row(model, subset):
         hit = summary[(summary["model"] == model) & (summary["subset"] == subset)]
@@ -181,13 +201,14 @@ def main():
         if r is None:
             continue
         degenerate = model in ONE_HOT_MODELS
-        ece = "degenerate" if degenerate else f3(r["ece"])
-        auroc = "degenerate" if degenerate else f3(r["auroc_macro_ovr"])
-        auprc = "degenerate" if degenerate else f3(r["auprc_macro_ovr"])
+        e = exact[(model, "all")]
+        ece = "degenerate" if degenerate else f3(e["ece"])
+        auroc = "degenerate" if degenerate else f3(e["auroc_macro_ovr"])
+        auprc = "degenerate" if degenerate else f3(e["auprc_macro_ovr"])
         lines.append(
             f"| {DISPLAY.get(model, model)} | "
-            f"{ci(r['macro_f1_ci_low'], r['macro_f1_ci_high'], r['macro_f1_mean'])} | "
-            f"{ci(r['accuracy_ci_low'], r['accuracy_ci_high'], r['accuracy_mean'])} | "
+            f"{ci(r['macro_f1_ci_low'], r['macro_f1_ci_high'], e['macro_f1'])} | "
+            f"{ci(r['accuracy_ci_low'], r['accuracy_ci_high'], e['accuracy'])} | "
             f"{auroc} | {auprc} | {ece} |"
         )
     n_leak = len(leaky_notes(split))
@@ -270,9 +291,8 @@ def main():
         a, b = row(model, "all"), row(model + "_masked", "all")
         if a is None or b is None:
             continue
-        diff = b["macro_f1_mean"] - a["macro_f1_mean"]
-        lines.append(f"| {DISPLAY.get(model, model)} | {f3(a['macro_f1_mean'])} | "
-                     f"{f3(b['macro_f1_mean'])} | {diff:+.4f} |")
+        va, vb = exact[(model, "all")]["macro_f1"], exact[(model + "_masked", "all")]["macro_f1"]
+        lines.append(f"| {DISPLAY.get(model, model)} | {f3(va)} | {f3(vb)} | {vb - va:+.4f} |")
     lines += ["", "Masking removes 24 specialty names (option C) and touches 10.8% of notes. "
                   "The keyword rule and the majority baseline are unchanged by construction: none "
                   "of their 22 keywords is in the mask list, so their identical rows carry no "
