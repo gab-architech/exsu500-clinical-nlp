@@ -1,0 +1,78 @@
+model,model_label,class,support,sensitivity,specificity,one_hot
+majority_42,Majority class,Cardiovascular / Pulmonary,54,1.0,0.0,True
+majority_42,Majority class,ENT / Ophthalmology,33,0.0,1.0,True
+majority_42,Majority class,Gastroenterology,31,0.0,1.0,True
+majority_42,Majority class,General Medicine,43,0.0,1.0,True
+majority_42,Majority class,Hematology - Oncology,14,0.0,1.0,True
+majority_42,Majority class,Neurology,29,0.0,1.0,True
+majority_42,Majority class,Obstetrics / Gynecology / Pediatrics,26,0.0,1.0,True
+majority_42,Majority class,Orthopedic,52,0.0,1.0,True
+majority_42,Majority class,Psychiatry / Psychology,7,0.0,1.0,True
+majority_42,Majority class,Radiology,16,0.0,1.0,True
+majority_42,Majority class,Urology / Nephrology,30,0.0,1.0,True
+keyword_rule_42,Keyword rule,Cardiovascular / Pulmonary,54,0.5926,0.605,True
+keyword_rule_42,Keyword rule,ENT / Ophthalmology,33,0.0606,0.9901,True
+keyword_rule_42,Keyword rule,Gastroenterology,31,0.0,1.0,True
+keyword_rule_42,Keyword rule,General Medicine,43,0.0233,0.7021,True
+keyword_rule_42,Keyword rule,Hematology - Oncology,14,0.0714,0.9938,True
+keyword_rule_42,Keyword rule,Neurology,29,0.2759,1.0,True
+keyword_rule_42,Keyword rule,Obstetrics / Gynecology / Pediatrics,26,0.0769,0.9968,True
+keyword_rule_42,Keyword rule,Orthopedic,52,0.0192,1.0,True
+keyword_rule_42,Keyword rule,Psychiatry / Psychology,7,0.2857,1.0,True
+keyword_rule_42,Keyword rule,Radiology,16,0.625,0.7774,True
+keyword_rule_42,Keyword rule,Urology / Nephrology,30,0.0333,1.0,True
+tfidf_lr_42,TF-IDF + logistic regression,Cardiovascular / Pulmonary,54,0.7963,0.9893,False
+tfidf_lr_42,TF-IDF + logistic regression,ENT / Ophthalmology,33,0.8788,1.0,False
+tfidf_lr_42,TF-IDF + logistic regression,Gastroenterology,31,0.7742,1.0,False
+tfidf_lr_42,TF-IDF + logistic regression,General Medicine,43,0.7907,0.9452,False
+tfidf_lr_42,TF-IDF + logistic regression,Hematology - Oncology,14,0.7857,1.0,False
+tfidf_lr_42,TF-IDF + logistic regression,Neurology,29,0.8276,0.9902,False
+tfidf_lr_42,TF-IDF + logistic regression,Obstetrics / Gynecology / Pediatrics,26,0.6923,1.0,False
+tfidf_lr_42,TF-IDF + logistic regression,Orthopedic,52,0.8462,0.9965,False
+tfidf_lr_42,TF-IDF + logistic regression,Psychiatry / Psychology,7,0.7143,0.997,False
+tfidf_lr_42,TF-IDF + logistic regression,Radiology,16,0.875,0.9906,False
+tfidf_lr_42,TF-IDF + logistic regression,Urology / Nephrology,30,0.7667,1.0,False
+tfidf_svm_42,TF-IDF + linear SVM,Cardiovascular / Pulmonary,54,0.7963,0.9858,False
+tfidf_svm_42,TF-IDF + linear SVM,ENT / Ophthalmology,33,0.9091,0.9934,False
+tfidf_svm_42,TF-IDF + linear SVM,Gastroenterology,31,0.7742,0.9967,False
+tfidf_svm_42,TF-IDF + linear SVM,General Medicine,43,0.7907,0.9658,False
+tfidf_svm_42,TF-IDF + linear SVM,Hematology - Oncology,14,0.7857,1.0,False
+tfidf_svm_42,TF-IDF + linear SVM,Neurology,29,0.931,0.9935,False
+tfidf_svm_42,TF-IDF + linear SVM,Obstetrics / Gynecology / Pediatrics,26,0.8462,0.9968,False
+tfidf_svm_42,TF-IDF + linear SVM,Orthopedic,52,0.8846,0.9894,False
+tfidf_svm_42,TF-IDF + linear SVM,Psychiatry / Psychology,7,0.7143,1.0,False
+tfidf_svm_42,TF-IDF + linear SVM,Radiology,16,0.875,0.9969,False
+tfidf_svm_42,TF-IDF + linear SVM,Urology / Nephrology,30,0.8333,1.0,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Cardiovascular / Pulmonary,54,0.7778,0.9929,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,ENT / Ophthalmology,33,0.8485,0.9901,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Gastroenterology,31,0.6774,0.9934,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,General Medicine,43,0.0,1.0,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Hematology - Oncology,14,0.6429,0.9969,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Neurology,29,0.6552,0.9935,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Obstetrics / Gynecology / Pediatrics,26,0.6923,0.9968,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Orthopedic,52,0.8654,0.9717,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Psychiatry / Psychology,7,0.5714,1.0,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Radiology,16,0.9375,0.9875,False
+clinicalbert_42,Bio_ClinicalBERT seed 42,Urology / Nephrology,30,0.7667,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Cardiovascular / Pulmonary,54,0.6852,0.9964,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,ENT / Ophthalmology,33,0.7273,0.9934,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Gastroenterology,31,0.7097,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,General Medicine,43,0.0465,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Hematology - Oncology,14,0.5,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Neurology,29,0.6552,0.9935,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Obstetrics / Gynecology / Pediatrics,26,0.6154,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Orthopedic,52,0.8077,0.9788,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Psychiatry / Psychology,7,0.5714,1.0,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Radiology,16,0.8125,0.9937,False
+clinicalbert_43,Bio_ClinicalBERT seed 43,Urology / Nephrology,30,0.6333,1.0,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Cardiovascular / Pulmonary,54,0.7407,0.9964,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,ENT / Ophthalmology,33,0.7576,0.9901,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Gastroenterology,31,0.7742,0.9934,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,General Medicine,43,0.1395,0.9897,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Hematology - Oncology,14,0.5714,1.0,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Neurology,29,0.7931,0.9935,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Obstetrics / Gynecology / Pediatrics,26,0.7692,0.9903,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Orthopedic,52,0.7885,0.9788,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Psychiatry / Psychology,7,0.7143,0.997,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Radiology,16,0.875,0.9875,False
+clinicalbert_44,Bio_ClinicalBERT seed 44,Urology / Nephrology,30,0.8333,1.0,False

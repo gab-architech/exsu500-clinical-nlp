@@ -1,22 +1,20 @@
-"""Turn results/summary_val.csv into the two tables the manuscript needs.
+"""Turn results/summary_{split}.csv into the manuscript tables.
 
-    python scripts/make_results_tables.py
-
-evaluate.py writes one row per model and per subset, so the raw summary has two rows per
-model (all notes, and without near-duplicates) and a separate row for every masked twin.
-That is right for auditing but wrong for the manuscript: readers need one row per model,
-the masking experiment needs its own table, and ECE must not be quoted for models whose
-"probabilities" are one-hot.
+    python scripts/make_results_tables.py                  # validation (default)
+    python scripts/make_results_tables.py --split test     # after the single test run
 
 Outputs:
-  results/table_manuscript_val.md  one row per model family (original text)
-  results/table_masking_val.md     original vs masked, per model family
+  results/table_manuscript_{split}.md  one row per model family (original text)
+  results/table_masking_val.md         original vs masked, per model family (validation only)
+
+The masking table is a validation-only experiment, so it is written only for --split val.
 
 The near-duplicate footnote counts only the notes that actually have a TRAINING
 counterpart: a validation note that pairs with a note in the test split cannot leak into
 the validation score. results/near_duplicate_pairs.csv is read to work that out.
 """
 
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -46,37 +44,37 @@ def ci(low, high, point):
     return "n/a" if pd.isna(point) else f"{point:.3f} ({low:.3f}-{high:.3f})"
 
 
-def leaky_val_notes():
-    """Validation notes that have a near-duplicate in the TRAINING split."""
+def leaky_notes(split):
+    """Notes of this split that have a near-duplicate in the TRAINING split."""
     path = RESULTS / "near_duplicate_pairs.csv"
     pairs = pd.read_csv(path)
     leaking = set()
     for _, r in pairs.iterrows():
-        if r.split_a == "val" and r.split_b == "train":
+        if r.split_a == split and r.split_b == "train":
             leaking.add(r.id_a)
-        elif r.split_b == "val" and r.split_a == "train":
+        elif r.split_b == split and r.split_a == "train":
             leaking.add(r.id_b)
     return leaking
 
 
-def excluded_val_notes():
-    """Validation notes that the evaluator drops in its 'no near-duplicates' subset.
+def excluded_notes(split):
+    """Notes of this split that the evaluator drops in its 'no near-duplicates' subset.
 
-    evaluate.py excludes every val note that appears in ANY cross-pile pair, including pairs
-    whose partner is in the test split. Those notes cannot leak into the validation score,
-    so the count is larger than the number of genuinely leaking notes.
+    evaluate.py excludes every note that appears in ANY cross-pile pair, including pairs
+    whose partner is in the other held-out pile. Those notes cannot leak into this split's
+    score, so the count is larger than the number of genuinely leaking notes.
     """
     pairs = pd.read_csv(RESULTS / "near_duplicate_pairs.csv")
     excluded = set()
     for _, r in pairs.iterrows():
-        if r.split_a == "val":
+        if r.split_a == split:
             excluded.add(r.id_a)
-        if r.split_b == "val":
+        if r.split_b == split:
             excluded.add(r.id_b)
     return excluded
 
 
-def paired_vs_multiseed(models_a, model_b, n_boot=1000, seed=42):
+def paired_vs_multiseed(models_a, model_b, split, n_boot=1000, seed=42):
     """Paired bootstrap between a multi-seed model and a single-seed one.
 
     models_a is a list of prediction-file name stems (one per seed) and model_b is one stem.
@@ -91,7 +89,7 @@ def paired_vs_multiseed(models_a, model_b, n_boot=1000, seed=42):
     k = len(classes)
 
     def load(stem):
-        d = pd.read_csv(RESULTS / f"preds_{stem}_val.csv", dtype={"note_id": str}).sort_values("note_id")
+        d = pd.read_csv(RESULTS / f"preds_{stem}_{split}.csv", dtype={"note_id": str}).sort_values("note_id")
         return d["note_id"].tolist(), d["true_label"].map(pos).to_numpy(), d["pred_label"].map(pos).to_numpy()
 
     ids_b, y_b, p_b = load(model_b)
@@ -120,15 +118,15 @@ def paired_vs_multiseed(models_a, model_b, n_boot=1000, seed=42):
             "p_le_0": float((pooled <= 0).mean())}
 
 
-def paired_comparison(model_a="tfidf_lr", model_b="tfidf_svm", n_boot=1000, seed=42):
+def paired_comparison(model_a="tfidf_lr", model_b="tfidf_svm", split="val", n_boot=1000, seed=42):
     """Paired bootstrap difference in macro-F1 and an exact McNemar test.
 
-    Both point estimates come from the same 335 validation notes, so two overlapping marginal
+    Both point estimates come from the same notes of one split, so two overlapping marginal
     confidence intervals do not imply "no difference". This computes the difference directly
     on shared resamples, which is the comparison the manuscript needs.
     """
-    a = pd.read_csv(RESULTS / f"preds_{model_a}_42_val.csv", dtype={"note_id": str}).sort_values("note_id")
-    b = pd.read_csv(RESULTS / f"preds_{model_b}_42_val.csv", dtype={"note_id": str}).sort_values("note_id")
+    a = pd.read_csv(RESULTS / f"preds_{model_a}_42_{split}.csv", dtype={"note_id": str}).sort_values("note_id")
+    b = pd.read_csv(RESULTS / f"preds_{model_b}_42_{split}.csv", dtype={"note_id": str}).sort_values("note_id")
     assert list(a["note_id"]) == list(b["note_id"]), "the two files must cover the same notes"
     classes = sorted(pd.read_csv(ROOT / "labels" / "final_labels.csv")["label"].unique())
     pos = {c: i for i, c in enumerate(classes)}
@@ -160,14 +158,22 @@ def paired_comparison(model_a="tfidf_lr", model_b="tfidf_svm", n_boot=1000, seed
 
 
 def main():
-    summary = pd.read_csv(RESULTS / "summary_val.csv")
+    parser = argparse.ArgumentParser(description="Write the manuscript tables for one split.")
+    parser.add_argument("--split", default="val", choices=["val", "test"],
+                        help="which split the tables describe (default: val; test after the single run)")
+    args = parser.parse_args()
+    split = args.split
+    label = "validation" if split == "val" else split
+    summary = pd.read_csv(RESULTS / f"summary_{split}.csv")
 
     def row(model, subset):
         hit = summary[(summary["model"] == model) & (summary["subset"] == subset)]
         return None if hit.empty else hit.iloc[0]
 
+    n_notes = int(summary.loc[summary["subset"] == "all", "n_notes"].max())
+
     # ---- Table 1: one row per model, original text ----
-    lines = ["# Model comparison, validation split (original text)", "",
+    lines = [f"# Model comparison, {label} split (original text)", "",
              "| Model | Macro-F1 (95% CI) | Accuracy (95% CI) | AUROC | AUPRC | ECE |",
              "|---|---|---|---:|---:|---:|"]
     for model in ORDER:
@@ -184,28 +190,43 @@ def main():
             f"{ci(r['accuracy_ci_low'], r['accuracy_ci_high'], r['accuracy_mean'])} | "
             f"{auroc} | {auprc} | {ece} |"
         )
-    n_leak = len(leaky_val_notes())
-    n_excl = len(excluded_val_notes())
+    n_leak = len(leaky_notes(split))
+    n_excl = len(excluded_notes(split))
     # Largest change in macro-F1 when the evaluator's "no near-duplicates" subset is used.
     worst = 0.0
     for model in ORDER:
         a, b = row(model, "all"), row(model, "excl_near_dup")
         if a is not None and b is not None:
             worst = max(worst, abs(a["macro_f1_mean"] - b["macro_f1_mean"]))
-    paired = paired_comparison()
-    bert = paired_vs_multiseed(["clinicalbert_42", "clinicalbert_43", "clinicalbert_44"], "tfidf_svm_42")
-    bert_lr = paired_vs_multiseed(["clinicalbert_42", "clinicalbert_43", "clinicalbert_44"], "tfidf_lr_42")
+    paired = paired_comparison(split=split)
+    bert = paired_vs_multiseed(["clinicalbert_42", "clinicalbert_43", "clinicalbert_44"], "tfidf_svm_42", split)
+    bert_lr = paired_vs_multiseed(["clinicalbert_42", "clinicalbert_43", "clinicalbert_44"], "tfidf_lr_42", split)
     seeds_txt = ", ".join(f"{d:+.3f}" for d in bert["per_seed"])
+
+    # The LR-vs-SVM verdict depends on the split: on validation the interval includes zero,
+    # on test it does not. Say whichever is true, never the convenient one.
+    includes_zero = paired["ci"][0] <= 0 <= paired["ci"][1]
+    if includes_zero:
+        lr_vs_svm_verdict = (
+            "The two are statistically indistinguishable on macro-F1 at this sample size, so the "
+            "table does not rank them; logistic regression has the lower calibration error.")
+    else:
+        lr_vs_svm_verdict = (
+            "The interval excludes zero, so on this split the linear SVM is ahead on macro-F1. "
+            "The deployed model is still logistic regression, chosen on the validation split "
+            "before this test run for its calibration and interpretability, and not revised after "
+            "seeing these numbers.")
+
     lines += ["",
               f"95% bootstrap CIs, 1000 resamples, seed 42, identical draws for every model. "
               f"\"Degenerate\" marks models whose probabilities are one-hot, for which AUROC, "
               f"AUPRC and ECE are not meaningful.",
               "",
-              f"Near-duplicates: {n_leak} of the 335 validation notes have a near-duplicate "
-              f"(cosine >= 0.8) in the training split. The evaluator's "
-              f"\"no near-duplicates\" subset removes {n_excl} validation notes, because it also "
-              f"drops notes whose only partner is in the test split; those cannot leak into a "
-              f"validation score. Removing them changes macro-F1 by at most {worst:.4f}.",
+              f"Near-duplicates: {n_leak} of the {n_notes} {label} notes have a near-duplicate "
+              f"(cosine >= 0.8) with the training split. The evaluator's "
+              f"\"no near-duplicates\" subset removes {n_excl} {label} notes, because it also "
+              f"drops notes whose only partner is in the other held-out pile; those cannot leak "
+              f"into a {label} score. Removing them changes macro-F1 by at most {worst:.4f}.",
               "",
               f"Logistic regression vs linear SVM: the difference in macro-F1 is "
               f"{paired['diff']:+.4f} (paired bootstrap 95% CI {paired['ci'][0]:+.4f} to "
@@ -213,31 +234,35 @@ def main():
               f"regression is right and on {paired['only_b_right']} only the SVM is "
               f"(exact McNemar p = {paired['mcnemar_p']:.3f}, which tests the proportion of "
               f"notes classified correctly, not the macro-F1 difference; the bootstrap interval "
-              f"is the macro-F1 test and it includes zero). The two are statistically "
-              f"indistinguishable on macro-F1 at this sample size, so the table does not rank "
-              f"them; logistic regression has the lower calibration error.",
+              f"is the macro-F1 test). {lr_vs_svm_verdict}",
               "",
-              "The logistic-regression regularisation strength C was selected on this same "
-              "validation split over a pre-specified grid that was extended once, from a maximum "
+              "The logistic-regression regularisation strength C was selected on the validation "
+              "split over a pre-specified grid that was extended once, from a maximum "
               "of 100 to 2000, after the first sweep put the optimum on the boundary; the second "
-              "sweep has an interior optimum at C = 500 (macro-F1 0.8623). The reported score is "
-              "therefore a selection maximum and its confidence interval does not carry the "
-              "selection uncertainty. Evidence: results/lr_c_sweep_42_val.json.",
+              "sweep has an interior optimum at C = 500 (validation macro-F1 0.8623). The "
+              "validation score is therefore a selection maximum and its confidence interval does "
+              "not carry the selection uncertainty. Evidence: results/lr_c_sweep_42_val.json.",
               "",
-              f"ClinicalBERT versus the linear models, paired on the same 335 notes with the three "
-              f"ClinicalBERT seeds averaged on each bootstrap draw: ClinicalBERT {bert['mean_a']:.3f} "
-              f"versus the linear SVM {bert['mean_b']:.3f}, difference {bert['diff']:+.4f} "
-              f"(95% CI {bert['ci'][0]:+.4f} to {bert['ci'][1]:+.4f}), per-seed differences "
-              f"{seeds_txt}. Versus logistic regression the difference is {bert_lr['diff']:+.4f} "
-              f"(95% CI {bert_lr['ci'][0]:+.4f} to {bert_lr['ci'][1]:+.4f}). The two marginal "
-              f"intervals overlap, so the paired comparison is the one to quote. This compares one "
-              f"fixed 3-epoch fine-tuning recipe with two linear bag-of-words models on a task whose "
-              f"classes are defined by procedure and anatomy vocabulary; it is not a general claim "
-              f"about transformers.",
+              f"ClinicalBERT versus the linear models, paired on the same {n_notes} notes with the "
+              f"three ClinicalBERT seeds averaged on each bootstrap draw: ClinicalBERT "
+              f"{bert['mean_a']:.3f} versus the linear SVM {bert['mean_b']:.3f}, difference "
+              f"{bert['diff']:+.4f} (95% CI {bert['ci'][0]:+.4f} to {bert['ci'][1]:+.4f}), "
+              f"per-seed differences {seeds_txt}. Versus logistic regression the difference is "
+              f"{bert_lr['diff']:+.4f} (95% CI {bert_lr['ci'][0]:+.4f} to "
+              f"{bert_lr['ci'][1]:+.4f}). The marginal intervals overlap, so the paired comparison "
+              f"is the one to quote. This compares one fixed 3-epoch fine-tuning recipe with two "
+              f"linear bag-of-words models on a task whose classes are defined by procedure and "
+              f"anatomy vocabulary; it is not a general claim about transformers.",
               ]
-    (RESULTS / "table_manuscript_val.md").write_text("\n".join(lines) + "\n")
+    out = RESULTS / f"table_manuscript_{split}.md"
+    out.write_text("\n".join(lines) + "\n")
+    print(f"wrote {out.relative_to(ROOT)}")
 
-    # ---- Table 2: masking effect ----
+    if split != "val":
+        print("masking table is validation-only; not written for", split)
+        return
+
+    # ---- Table 2: masking effect (validation only) ----
     lines = ["# Leakage experiment: original vs label-masked text (validation)", "",
              "| Model | Macro-F1 original | Macro-F1 masked | Difference |",
              "|---|---:|---:|---:|"]
@@ -253,8 +278,7 @@ def main():
                   "of their 22 keywords is in the mask list, so their identical rows carry no "
                   "evidence about leakage."]
     (RESULTS / "table_masking_val.md").write_text("\n".join(lines) + "\n")
-    print("wrote results/table_manuscript_val.md and results/table_masking_val.md")
-    print((RESULTS / "table_manuscript_val.md").read_text())
+    print("wrote results/table_masking_val.md")
 
 
 if __name__ == "__main__":

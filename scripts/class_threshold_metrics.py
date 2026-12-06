@@ -1,11 +1,12 @@
 """Per-class sensitivity and specificity at a stated threshold.
 
+    python scripts/class_threshold_metrics.py                 # validation (default)
+    python scripts/class_threshold_metrics.py --split test    # after the single test run
+
 The evaluation protocol in CLAUDE.md asks for sensitivity and specificity at a stated
 threshold. This computes, for every model and every class, one-vs-rest sensitivity (recall
 at the threshold) and specificity at a probability threshold of 0.5 on that class's
 probability, and writes a long CSV plus a compact markdown table.
-
-    python scripts/class_threshold_metrics.py
 
 Threshold 0.5 is stated here and used everywhere: a note counts as predicted positive for a
 class when the model's probability for that class is at least 0.5. This is NOT the argmax
@@ -18,6 +19,7 @@ the threshold is degenerate: specificity is 1 whenever the model ever predicts t
 labelled so the omission is visible rather than silent.
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -40,10 +42,16 @@ ONE_HOT = {"majority_42", "keyword_rule_42"}
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Per-class sensitivity and specificity at 0.5.")
+    parser.add_argument("--split", default="val", choices=["val", "test"],
+                        help="which split to score (default: val; test after the single run)")
+    args = parser.parse_args()
+    split = args.split
+    split_label = "validation" if split == "val" else split
     classes = sorted(pd.read_csv(ROOT / "labels" / "final_labels.csv")["label"].unique())
     rows = []
     for stem, label in MODELS:
-        path = RESULTS / f"preds_{stem}_val.csv"
+        path = RESULTS / f"preds_{stem}_{split}.csv"
         if not path.exists():
             raise FileNotFoundError(f"missing prediction file {path}; every model in MODELS must exist")
         df = pd.read_csv(path, dtype={"note_id": str})
@@ -67,10 +75,10 @@ def main():
             })
 
     out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "metrics" / "threshold_metrics_val.csv", index=False)
+    out.to_csv(RESULTS / "metrics" / f"threshold_metrics_{split}.csv", index=False)
 
     # Compact markdown: macro averages over classes with support, per model.
-    lines = ["# Sensitivity and specificity at a 0.5 probability threshold (validation)",
+    lines = [f"# Sensitivity and specificity at a 0.5 probability threshold ({split_label})",
              "",
              "One-vs-rest, per class, probability threshold 0.5 (not the argmax rule used for macro-F1).",
              "Macro averages are over the 11 classes; `n/a` where a class has no positive or no negative note.",
@@ -91,8 +99,8 @@ def main():
               "of that hard prediction and their specificity its true-negative rate. Both are "
               "valid numbers, but the notion of a probability threshold is degenerate for them, "
               "and their ECE is not meaningful. "
-              "Full per-class values: `results/metrics/threshold_metrics_val.csv`."]
-    (RESULTS / "table_threshold_metrics_val.md").write_text("\n".join(lines) + "\n")
+              f"Full per-class values: `results/metrics/threshold_metrics_{split}.csv`."]
+    (RESULTS / f"table_threshold_metrics_{split}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
