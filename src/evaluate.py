@@ -219,7 +219,13 @@ def log_final_run(log_path, files):
         commit = "unknown"
     previous = log_path.read_text().count("\n") if log_path.exists() else 0
     if previous:
-        print(f"WARNING: the test set has already been evaluated {previous} time(s); see {log_path}")
+        # src/predict_test.py writes one line to the same log, so a first evaluation always
+        # finds one line already there. Say that instead of warning about a second read.
+        print(
+            f"NOTE: {log_path.name} already holds {previous} line(s); src/predict_test.py writes "
+            "one of them. After this run the log should hold exactly two: one from predict_test.py "
+            "and one from this script."
+        )
     with open(log_path, "a") as fh:
         fh.write(f"{datetime.now(UTC).isoformat(timespec='seconds')}\tcommit={commit}\t{','.join(f.name for f in files)}\n")
 
