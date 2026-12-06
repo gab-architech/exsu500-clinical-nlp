@@ -72,22 +72,42 @@ purposes only. It is not a medical device and is not for clinical use.
 Per-class values: `results/metrics/tfidf_lr_42_val.json` and
 `results/metrics/threshold_metrics_val.csv`.
 
+## Evaluation (test split, 335 notes, read once on Dec 5)
+
+| Metric | Value |
+|---|---|
+| Macro-F1 (primary) | 0.843 (95% CI 0.788 to 0.883) |
+| Accuracy | 0.845 (95% CI 0.806 to 0.884) |
+| AUROC (macro, one-vs-rest) | 0.988 |
+| AUPRC (macro, one-vs-rest) | 0.931 |
+| ECE (15 equal-width bins) | 0.055 |
+| Macro sensitivity / specificity at 0.5 | 0.795 / 0.992 |
+
+On test the linear SVM scores higher than this model (0.876 against 0.843, paired 95% CI
+-0.067 to -0.007). The deployed model is unchanged: the choice was made on the validation
+split before the test run, on calibration and interpretability, and is not revised after
+seeing test numbers. Both models are reported. Full test results: `docs/results_test.md`.
+
 The linear SVM (`results/metrics/tfidf_svm_42_val.json`) scores 0.875 macro-F1 with ECE 0.102
 on the same split; the comparison is in `results/table_manuscript_val.md`. Test-set numbers are
 added to this card after the single test run.
 
 ## Other models in the comparison (validation split, 335 notes)
 
-Only the logistic regression above is deployed. The full study compares five models; these are
-the validation numbers, with the test numbers to follow after the single test run.
+Only the logistic regression above is deployed, and it is the model this card describes. The
+public release (`v1.0`) bundles five trained artifacts: the two linear models described here
+and in the comparison below, and the three ClinicalBERT seeds. Anyone downloading that release
+should read the comparison table before choosing one; the deployed interface, the manuscript
+results table and this card all name logistic regression. The full study compares five models;
+these are the validation numbers, with the test numbers to follow after the single test run.
 
-| Model | Macro-F1 (95% CI) | ECE | Role |
-|---|---|---|---|
-| TF-IDF + linear SVM (Platt) | 0.875 (0.831 to 0.910) | 0.102 | classical, statistically tied with the deployed model |
-| **TF-IDF + logistic regression** | **0.862 (0.816 to 0.899)** | **0.059** | **deployed** |
-| Bio_ClinicalBERT (3 seeds) | 0.805 (0.758 to 0.843) | 0.208 | deep learning, one fixed recipe |
-| Keyword rule (mutual information) | 0.157 (0.101 to 0.202) | not meaningful | rule-based baseline |
-| Majority class | 0.025 (0.019 to 0.030) | not meaningful | reference line |
+| Model | Validation macro-F1 (95% CI) | Test macro-F1 (95% CI) | ECE (val / test) | Role |
+|---|---|---|---|---|
+| TF-IDF + linear SVM (Platt) | 0.875 (0.831 to 0.910) | 0.876 (0.825 to 0.914) | 0.102 / 0.092 | classical, highest point estimate on both splits |
+| **TF-IDF + logistic regression** | **0.862 (0.816 to 0.899)** | **0.843 (0.788 to 0.883)** | **0.059 / 0.055** | **deployed** |
+| Bio_ClinicalBERT (3 seeds) | 0.805 (0.758 to 0.843) | 0.795 (0.742 to 0.833) | 0.208 / 0.198 | deep learning, one fixed recipe |
+| Keyword rule (mutual information) | 0.157 (0.101 to 0.202) | 0.171 (0.105 to 0.220) | not meaningful | rule-based baseline |
+| Majority class | 0.025 (0.019 to 0.030) | 0.025 (0.020 to 0.031) | not meaningful | reference line |
 
 Full tables, per-class values and the leakage experiment: `docs/results_validation.md`,
 `results/table_manuscript_val.md`, `results/summary_val.md`.
