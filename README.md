@@ -88,6 +88,26 @@ Full rationale, tools and keyword tables: [docs/data_cleaning.md](docs/data_clea
 - Uncertainty: multiple random seeds and bootstrap 95% confidence intervals
 - Confusion matrix with error analysis, plus a reliability diagram for calibration
 
+## Results (test set)
+
+Single run on the held-out test split (335 notes), read once after every model was frozen (`results/test_runs.log`, commit `5894cbb`). All tuning used the validation split.
+
+| Model | Macro-F1 (95% CI) | Accuracy (95% CI) | ECE | Validation macro-F1 |
+|---|---|---|---:|---:|
+| TF-IDF + linear SVM | 0.876 (0.825 to 0.914) | 0.875 (0.839 to 0.913) | 0.092 | 0.875 |
+| **TF-IDF + logistic regression (deployed)** | **0.843 (0.788 to 0.883)** | **0.845 (0.806 to 0.884)** | **0.055** | **0.862** |
+| Bio_ClinicalBERT (3 seeds) | 0.795 (0.742 to 0.833) | 0.805 (0.763 to 0.842) | 0.198 | 0.805 |
+| Keyword rule | 0.171 (0.105 to 0.220) | 0.179 (0.140 to 0.224) | | 0.157 |
+| Majority class | 0.025 (0.020 to 0.031) | 0.161 (0.122 to 0.203) | | 0.025 |
+
+95% bootstrap CIs, 1,000 resamples, same draws for every model. ECE is not shown for the two baselines because their probabilities are one-hot.
+
+- On test, the linear SVM is ahead of logistic regression (paired difference +0.032, 95% CI +0.007 to +0.067); on validation the two were tied. The deployed model is logistic regression, chosen on validation **before** the test run for its calibration and interpretable coefficients, and not revised afterwards ([model card](docs/model_card.md)).
+- ClinicalBERT is behind both linear models (vs SVM: -0.080, 95% CI -0.129 to -0.043), for one fixed 3-epoch recipe.
+- Masking 24 specialty names in the text changes validation macro-F1 by at most 0.0007, and removing near-duplicate test notes changes test macro-F1 by at most 0.0039.
+
+Figure: [`figures/fig3_model_comparison_test.png`](figures/fig3_model_comparison_test.png). Full report: [docs/results_test.md](docs/results_test.md) (validation: [docs/results_validation.md](docs/results_validation.md)).
+
 ## Repository
 
 ```
@@ -126,6 +146,8 @@ All members contribute code and writing and commit under their own accounts.
 **October 2, 2026:** topic and dataset selected, repo set up. Reproduction steps and results will be added as the project progresses.
 
 **October 26, 2026:** EDA and label cleaning complete: final dataset of 2,230 notes across 11 classes. The pipeline and every decision are documented in [docs/data_cleaning.md](docs/data_cleaning.md).
+
+**December 5, 2026:** single test-set run done; results above. The deployed interface runs TF-IDF + logistic regression.
 
 ## Timeline to the final submission
 
