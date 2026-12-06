@@ -11,6 +11,7 @@ Output: figures/fig3_model_comparison_{split}.png (300 dpi)
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -45,6 +46,17 @@ def main():
     rows = rows.set_index("model").loc[[m for m in MODELS if m in set(rows["model"])]]
     if rows.empty:
         raise SystemExit(f"no original-text models in summary_{args.split}.csv; run src/evaluate.py first")
+
+    # The summary CSV stores 4 decimals, so rounding it again to 3 can be off by 0.001
+    # (0.1715 -> "0.172" when the true value is 0.17148). Same fix as
+    # scripts/make_results_tables.py: the point estimate is the mean of the per-seed
+    # full-precision values in results/metrics/, so Fig 3 and Table 2 always agree.
+    rows = rows.copy()
+    for model in rows.index:
+        seed_files = (ROOT / "results" / "metrics").glob(f"{model}_[0-9]*_{args.split}.json")
+        seed_f1 = [json.loads(f.read_text())["subsets"]["all"]["macro_f1"] for f in seed_files]
+        if seed_f1:
+            rows.loc[model, "macro_f1_mean"] = sum(seed_f1) / len(seed_f1)
 
     fig, ax = plt.subplots(figsize=(3.5, 1.9))
     y = list(range(len(rows)))[::-1]  # first model on top
