@@ -32,7 +32,7 @@ Columns: `description`, `medical_specialty`, `sample_name`, `transcription`, `ke
 
 The data is **not stored in this repo**. Download steps: [`data/README.md`](data/README.md).
 
-**Known issues we will address before modelling:**
+**Known issues, all addressed in the cleaning pipeline below:**
 
 1. Some labels are document types, not specialties (e.g. "Discharge Summary").
 2. "Surgery" (~22% of rows) overlaps with surgical subspecialties.
@@ -77,16 +77,17 @@ Final class distribution:
 
 Full rationale, tools and keyword tables: [docs/data_cleaning.md](docs/data_cleaning.md).
 
-## Planned approach
+## Approach
 
-**Models:** majority-class reference line + a keyword-rule baseline (mutual-information-selected keywords, voting, majority fallback); TF-IDF + logistic regression and TF-IDF + linear SVM; fine-tuned ClinicalBERT. Full proposal with literature: [docs/model_proposal.md](docs/model_proposal.md).
+**Models:** majority-class reference line + a keyword-rule baseline (mutual-information-selected keywords, voting, majority fallback); TF-IDF + logistic regression and TF-IDF + linear SVM; fine-tuned ClinicalBERT. Original proposal with literature: [docs/model_proposal.md](docs/model_proposal.md).
 
 **Evaluation protocol**
-- Stratified train / validation / test split, with duplicates kept within one split
+- Stratified 70/15/15 train / validation / test split (1,560 / 335 / 335 notes, seed 42), with duplicates kept within one split
 - Test set used **once**, at the end. All tuning on validation.
 - Primary metric: **macro-F1**. Secondary: per-class precision, recall, F1; one-vs-rest AUROC and AUPRC.
-- Uncertainty: multiple random seeds and bootstrap 95% confidence intervals
-- Confusion matrix with error analysis, plus a reliability diagram for calibration
+- Uncertainty: three seeds for ClinicalBERT and bootstrap 95% confidence intervals (1,000 resamples), with paired comparisons between models
+- Confusion matrix with error analysis, plus a reliability diagram and ECE for calibration
+- Leakage checks: the label-masking experiment (24 specialty names masked) and a near-duplicate analysis across splits
 
 ## Results (test set)
 
@@ -108,12 +109,21 @@ Single run on the held-out test split (335 notes), read once after every model w
 
 Figure: [`figures/fig3_model_comparison_test.png`](figures/fig3_model_comparison_test.png). Full report: [docs/results_test.md](docs/results_test.md) (validation: [docs/results_validation.md](docs/results_validation.md)).
 
+## How to reproduce
+
+1. Install the pinned environment: `pip install -r requirements.txt` (Python 3.11 or later; the Colab runs used 3.13).
+2. Download `mtsamples.csv` from Kaggle into `data/` ([data/README.md](data/README.md)). The data is never committed.
+3. Run the numbered pipeline in [docs/run_order.md](docs/run_order.md): cleaning and split (frozen in `splits/split_seed42.csv`), baselines locally on CPU, ClinicalBERT on a Colab GPU, then evaluation, tables and figures.
+4. The test split is read once, by `src/predict_test.py --final`; every such run is logged in `results/test_runs.log`. Re-running it adds a line to that log, and the evaluator warns about it.
+
+Without retraining or touching the test split again, the committed metrics in `results/` rebuild every test table and figure: `python scripts/make_results_tables.py --split test` and `python scripts/make_figure3_comparison.py --split test`. Validation metrics can be recomputed freely with `python src/evaluate.py --split val`.
+
 ## Repository
 
 ```
 README.md
 LICENSE                          MIT
-requirements.txt                 pinned before final submission
+requirements.txt                 pinned versions (from the Colab run logs)
 data/README.md                   download instructions (data itself is gitignored)
 notebooks/
   01_data_check.ipynb            dataset loads, class balance, lengths, duplicates
@@ -125,9 +135,15 @@ splits/split_seed42.csv          frozen 70/15/15 split, seed 42 (no text)
 labels/                          final labels and blind-review labels (no text)
 results/                         predictions, metrics, run logs, tables (no data)
 figures/                         manuscript and evaluation figures
+app/                             the deployed interface (TF-IDF + logistic regression)
 docs/
+  run_order.md                   numbered pipeline, step by step
+  data_cleaning.md               cleaning decisions and rationale
+  results_validation.md          validation report
+  results_test.md                test report (single run)
+  model_card.md                  best-model card (TF-IDF + logistic regression)
   CONTRIBUTIONS.md               CRediT + Use of Generative AI statements
-  model_card.md                  best-model card
+  final/                         final manuscript, one file per section
 ```
 
 ## Team roles
@@ -143,9 +159,11 @@ All members contribute code and writing and commit under their own accounts.
 
 ## Status
 
-**October 2, 2026:** topic and dataset selected, repo set up. Reproduction steps and results will be added as the project progresses.
+**October 2, 2026:** topic and dataset selected, repo set up.
 
 **October 26, 2026:** EDA and label cleaning complete: final dataset of 2,230 notes across 11 classes. The pipeline and every decision are documented in [docs/data_cleaning.md](docs/data_cleaning.md).
+
+**November 20, 2026:** validation runs done for every model ([docs/results_validation.md](docs/results_validation.md)).
 
 **December 5, 2026:** single test-set run done; results above. The deployed interface runs TF-IDF + logistic regression.
 
